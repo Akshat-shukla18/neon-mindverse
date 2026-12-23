@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --nmv-bg: #090414;
+  --nmv-primary: #ff2e93;
+  --nmv-secondary: #9d00ff;
+  --nmv-accent: #00f5ff;
+  --nmv-highlight: #ccff00;
+}
+
+html,
+body {
+  background-color: var(--nmv-bg);
+  color: #ffffff;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 1.2s ease;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Bungee', system-ui, sans-serif;
+  line-height: 1.18;
+}
+
+.nmv-glass {
+  background: rgba(18, 9, 36, 0.56);
+  border: 1.5px solid rgba(157, 0, 255, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 28px rgba(157, 0, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nmv-arch-top {
+  border-radius: 56px 56px 22px 22px;
+}
+
+.nmv-arch-compact {
+  border-radius: 44px 44px 20px 20px;
+}
+
+@media (min-width: 640px) {
+  .nmv-arch-top {
+    border-radius: 92px 92px 24px 24px;
+  }
+
+  .nmv-arch-compact {
+    border-radius: 64px 64px 22px 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nmv-arch-top {
+    border-radius: 112px 112px 26px 26px;
+  }
+
+  .nmv-arch-compact {
+    border-radius: 76px 76px 24px 24px;
+  }
+}
+
+.nmv-featured-pink {
+  background: radial-gradient(
+      ellipse at 50% 42%,
+      rgba(255, 46, 147, 0.62) 0%,
+      rgba(164, 18, 96, 0.45) 56%,
+      rgba(48, 8, 44, 0.68) 100%
+    );
+  border: 2px solid #ff5cae;
+  box-shadow:
+    0 0 26px rgba(255, 46, 147, 0.72),
+    0 0 60px rgba(255, 46, 147, 0.3),
+    inset 0 0 28px rgba(255, 46, 147, 0.35);
+}
+
+.nmv-input {
+  width: 100%;
+  border-radius: 9999px;
+  border: 2px solid rgba(0, 245, 255, 0.65);
+  background: rgba(10, 5, 24, 0.85);
+  padding: 0.8rem 1.2rem;
+  font-size: 1rem;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.nmv-input:focus {
+  border-color: #ff2e93;
+  box-shadow: 0 0 22px rgba(255, 46, 147, 0.45);
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shake 0.36s ease-in-out;
+}
