@@ -31,32 +31,50 @@ const FLOATING_SHAPES: ShapeData[] = [
   { type: 'octa', pos: [1.5, 2.8, -6.0], rot: [0.3, 0.2, 0.4], speed: [0.32, 0.48, 0.16], floatSpeed: 0.8, floatAmp: 0.3, phase: 1.0, scale: 0.48, colorSlot: 2 },
 ];
 
-function Starfield({ count = 420, accentColor }: { count?: number; accentColor: React.MutableRefObject<THREE.Color> }) {
+function Starfield({ count = 780, accentColor }: { count?: number; accentColor: React.MutableRefObject<THREE.Color> }) {
   const ref = useRef<THREE.Points>(null);
-  const { positions, colors } = useMemo(() => {
+  const { positions, colors, starTex } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const palette = [
-      new THREE.Color('#00F5FF'),
+      new THREE.Color('#6EFBFF'),
       new THREE.Color('#FFFFFF'),
-      new THREE.Color('#FF2E93'),
-      new THREE.Color('#CCFF00'),
-      new THREE.Color('#B5179E'),
+      new THREE.Color('#FF79C6'),
+      new THREE.Color('#DBFF4D'),
+      new THREE.Color('#E0AAFF'),
+      new THREE.Color('#00F5FF'),
     ];
     for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 38;
-      pos[i * 3 + 1] = (Math.random() - 0.45) * 24;
-      pos[i * 3 + 2] = -2 - Math.random() * 26;
+      pos[i * 3] = (Math.random() - 0.5) * 42;
+      pos[i * 3 + 1] = (Math.random() - 0.42) * 26;
+      pos[i * 3 + 2] = -1.5 - Math.random() * 24;
       const c = palette[i % palette.length];
       col[i * 3] = c.r;
       col[i * 3 + 1] = c.g;
       col[i * 3 + 2] = c.b;
     }
-    return { positions: pos, colors: col };
+
+    // Crisp circular glowing star sprite so stars read bright and twinkly instead of tiny dim squares
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.28, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.6, 'rgba(255,255,255,0.28)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    return { positions: pos, colors: col, starTex: tex };
   }, [count]);
 
-  const matRef = useRef<THREE.PointsMaterial>(null);
+  useEffect(() => () => starTex.dispose(), [starTex]);
 
+  const matRef = useRef<THREE.PointsMaterial>(null);
   const whiteColor = useMemo(() => new THREE.Color('#ffffff'), []);
 
   useFrame(({ clock }, dt) => {
@@ -64,8 +82,8 @@ function Starfield({ count = 420, accentColor }: { count?: number; accentColor: 
     ref.current.rotation.z = Math.sin(clock.elapsedTime * 0.04) * 0.05;
     ref.current.rotation.y += dt * 0.012;
     if (matRef.current) {
-      matRef.current.size = 0.09 + Math.sin(clock.elapsedTime * 1.4) * 0.015;
-      matRef.current.color.lerp(accentColor.current, Math.min(1, dt * 1.5)).lerp(whiteColor, 0.45);
+      matRef.current.size = 0.24 + Math.sin(clock.elapsedTime * 1.8) * 0.04;
+      matRef.current.color.lerp(accentColor.current, Math.min(1, dt * 1.2)).lerp(whiteColor, 0.72);
     }
   });
 
@@ -77,10 +95,12 @@ function Starfield({ count = 420, accentColor }: { count?: number; accentColor: 
       </bufferGeometry>
       <pointsMaterial
         ref={matRef}
-        size={0.095}
+        map={starTex}
+        size={0.24}
         vertexColors
         transparent
-        opacity={0.85}
+        opacity={1}
+        blending={THREE.AdditiveBlending}
         sizeAttenuation
         depthWrite={false}
       />
@@ -457,7 +477,7 @@ function SceneCore({ mode, paletteIndex, reduced }: { mode: BgMode; paletteIndex
     []
   );
 
-  useFrame(({ scene, size, camera }, dt) => {
+  useFrame(({ size, camera }, dt) => {
     const p = targetColors[paletteIndex % targetColors.length];
     const step = Math.min(1, dt * 1.8);
     colorsRef.current[0].lerp(p.primary, step);
@@ -466,7 +486,6 @@ function SceneCore({ mode, paletteIndex, reduced }: { mode: BgMode; paletteIndex
     colorsRef.current[3].lerp(p.highlight, step);
     accentRef.current.copy(colorsRef.current[2]);
     bgRef.current.lerp(p.bg, step);
-    scene.background = bgRef.current;
     if (lightARef.current) lightARef.current.color.copy(colorsRef.current[0]);
     if (lightBRef.current) lightBRef.current.color.copy(colorsRef.current[2]);
 
@@ -478,11 +497,11 @@ function SceneCore({ mode, paletteIndex, reduced }: { mode: BgMode; paletteIndex
 
   return (
     <>
-      <ambientLight intensity={0.85} />
-      <pointLight ref={lightARef} position={[-6, 4, 4]} intensity={42} distance={28} />
-      <pointLight ref={lightBRef} position={[6, -1, 4]} intensity={42} distance={28} />
-      <directionalLight position={[0, 6, 5]} intensity={0.9} color="#ffffff" />
-      <Starfield count={reduced ? 180 : 420} accentColor={accentRef} />
+      <ambientLight intensity={0.95} />
+      <pointLight ref={lightARef} position={[-6, 4, 4]} intensity={48} distance={30} />
+      <pointLight ref={lightBRef} position={[6, -1, 4]} intensity={48} distance={30} />
+      <directionalLight position={[0, 6, 5]} intensity={1.0} color="#ffffff" />
+      <Starfield count={reduced ? 300 : 780} accentColor={accentRef} />
       <FloatingShapes colors={colorsRef} reduced={reduced} />
       {mode === 'synthgrid' && <SynthwaveGrid colors={colorsRef} reduced={reduced} />}
       {mode === 'tunnel' && <WarpTunnel colors={colorsRef} reduced={reduced} />}
@@ -550,12 +569,16 @@ export default function BackgroundScene() {
   );
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* Ambient shifting radial glow behind the 3D scene */}
+    <div
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-[1500ms]"
+      style={{ backgroundColor: palette.bg }}
+      aria-hidden="true"
+    >
+      {/* Vibrant ambient shifting radial glow VISIBLE beneath the transparent 3D scene */}
       <div
         className="absolute inset-0 transition-all duration-[2000ms]"
         style={{
-          background: `radial-gradient(circle at 20% 25%, ${palette.secondary}28, transparent 48%), radial-gradient(circle at 80% 72%, ${palette.primary}25, transparent 52%), radial-gradient(circle at 50% 10%, ${palette.accent}18, transparent 45%)`,
+          background: `radial-gradient(circle at 18% 22%, ${palette.secondary}38, transparent 48%), radial-gradient(circle at 82% 72%, ${palette.primary}34, transparent 52%), radial-gradient(circle at 50% 8%, ${palette.accent}24, transparent 48%)`,
         }}
       />
       {!hidden && (
@@ -563,19 +586,13 @@ export default function BackgroundScene() {
           <Canvas
             dpr={[1, reducedFx ? 1 : 1.5]}
             camera={{ position: [0, 0.2, 6.2], fov: 56 }}
-            gl={{ antialias: !reducedFx, powerPreference: 'high-performance', alpha: false }}
+            gl={{ antialias: !reducedFx, powerPreference: 'high-performance', alpha: true }}
+            style={{ background: 'transparent' }}
           >
             <SceneCore mode={bgMode} paletteIndex={paletteIndex} reduced={reducedFx} />
           </Canvas>
         </CanvasErrorBoundary>
       )}
-      {/* Subtle bottom vignette to keep bottom buttons crisp */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: 'linear-gradient(180deg, rgba(9,4,20,0.18) 0%, rgba(9,4,20,0.06) 45%, rgba(9,4,20,0.34) 100%)',
-        }}
-      />
     </div>
   );
 }

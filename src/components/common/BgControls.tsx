@@ -23,7 +23,7 @@ export default function BgControls({ compact = false }: { compact?: boolean }) {
           sfx.click();
           cycleBgMode();
         }}
-        className="rounded-full border border-purple-500/45 bg-[#150a2c]/70 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition hover:border-cyan-400 hover:text-white"
+        className="rounded-full border border-purple-400/50 bg-[#150a2c]/30 px-3.5 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-[2px] transition hover:border-cyan-400 hover:text-white"
         title="Switch 3D background animation"
       >
         3D: <span style={{ color: pal.accent }}>{modeLabel}</span>
@@ -34,7 +34,7 @@ export default function BgControls({ compact = false }: { compact?: boolean }) {
           sfx.click();
           shiftPalette();
         }}
-        className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/45 bg-[#150a2c]/70 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition hover:border-pink-400 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/50 bg-[#150a2c]/30 px-3.5 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-[2px] transition hover:border-pink-400 hover:text-white"
         title="Shift neon color palette"
       >
         <span
@@ -51,7 +51,7 @@ export default function BgControls({ compact = false }: { compact?: boolean }) {
               sfx.click();
               toggleAutoCycleBg();
             }}
-            className="rounded-full border border-purple-500/40 bg-[#150a2c]/70 px-3 py-1.5 text-xs font-medium text-white/75 backdrop-blur-md transition hover:text-white"
+            className="rounded-full border border-purple-400/45 bg-[#150a2c]/30 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-[2px] transition hover:text-white"
             title="Auto-shift background colors"
           >
             Auto-color: {autoCycleBg ? 'ON' : 'OFF'}
@@ -62,7 +62,7 @@ export default function BgControls({ compact = false }: { compact?: boolean }) {
               sfx.click();
               toggleReducedFx();
             }}
-            className="rounded-full border border-purple-500/40 bg-[#150a2c]/70 px-3 py-1.5 text-xs font-medium text-white/75 backdrop-blur-md transition hover:text-white"
+            className="rounded-full border border-purple-400/45 bg-[#150a2c]/30 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-[2px] transition hover:text-white"
             title="Toggle performance Lite FX mode"
           >
             FX: {reducedFx ? 'Lite' : 'Full'}

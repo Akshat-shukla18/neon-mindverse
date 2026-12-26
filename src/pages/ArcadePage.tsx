@@ -39,8 +39,8 @@ function ArchCard({ game, featured, difficultyTitle, bestScore, wins, onEnter, o
       style={{
         transformPerspective: 900,
         background: featured
-          ? `radial-gradient(ellipse at 50% 42%, ${game.accent}9E 0%, ${game.accent}52 55%, rgba(28, 10, 44, 0.72) 100%)`
-          : 'rgba(14, 7, 30, 0.48)',
+          ? `radial-gradient(ellipse at 50% 42%, ${game.accent}9E 0%, ${game.accent}52 55%, rgba(28, 10, 44, 0.42) 100%)`
+          : 'rgba(14, 7, 30, 0.22)',
         borderColor: featured ? game.accent : 'rgba(147, 51, 234, 0.65)',
         boxShadow: featured
           ? `0 0 28px ${game.glow}, 0 0 60px ${game.accent}3D, inset 0 0 26px ${game.accent}55`

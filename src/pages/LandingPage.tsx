@@ -16,8 +16,8 @@ export default function LandingPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col items-center py-4 text-center">
-      {/* Top minimal bar */}
-      <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-full border border-purple-500/40 bg-[#120829]/55 px-4 py-2 backdrop-blur-md sm:mb-4 sm:px-5">
+      {/* Top minimal transparent bar */}
+      <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-full border border-purple-400/45 bg-transparent px-4 py-2 backdrop-blur-[2px] sm:mb-4 sm:px-5">
         <span className="truncate font-display text-[11px] tracking-[0.18em] text-cyan sm:text-sm sm:tracking-[0.22em]">
           NEON MINDVERSE
         </span>
@@ -106,11 +106,12 @@ export default function LandingPage() {
         {GAMES.map((g) => (
           <span
             key={g.id}
-            className="rounded-full border px-3 py-1 text-[11px] font-bold tracking-wider backdrop-blur-md"
+            className="rounded-full border px-3 py-1 text-[11px] font-bold tracking-wider backdrop-blur-[2px]"
             style={{
-              borderColor: `${g.accent}66`,
-              background: 'rgba(18, 9, 36, 0.55)',
+              borderColor: `${g.accent}88`,
+              background: 'rgba(18, 9, 36, 0.16)',
               color: g.accent,
+              textShadow: `0 0 10px ${g.accent}66`,
             }}
           >
             {g.title}
