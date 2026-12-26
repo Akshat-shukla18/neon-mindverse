@@ -30,7 +30,12 @@ export default function LandingPage() {
               {nick} · {xp} XP
             </span>
           )}
-          <JellyButton variant="lavender" size="sm" className="px-3.5 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm" onClick={toggleSound}>
+          <JellyButton
+            variant={soundOn ? 'green' : 'red'}
+            size="sm"
+            className="px-3.5 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm"
+            onClick={toggleSound}
+          >
             {soundOn ? 'Sound on' : 'Sound off'}
           </JellyButton>
         </div>

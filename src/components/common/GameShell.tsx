@@ -69,7 +69,7 @@ export default function GameShell({
               </p>
             </div>
           </div>
-          <JellyButton variant="lavender" size="sm" className="shrink-0 sm:hidden" onClick={toggleSound}>
+          <JellyButton variant={soundOn ? 'green' : 'red'} size="sm" className="shrink-0 sm:hidden" onClick={toggleSound}>
             {soundOn ? 'Sound on' : 'Sound off'}
           </JellyButton>
         </div>
@@ -104,7 +104,7 @@ export default function GameShell({
           <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1 text-[11px] text-amber-200 tabular-nums sm:px-3 sm:text-xs">
             {score} pts
           </span>
-          <JellyButton variant="lavender" size="sm" className="hidden sm:inline-flex" onClick={toggleSound}>
+          <JellyButton variant={soundOn ? 'green' : 'red'} size="sm" className="hidden sm:inline-flex" onClick={toggleSound}>
             {soundOn ? 'Sound on' : 'Sound off'}
           </JellyButton>
         </div>

@@ -43,7 +43,7 @@ export default function OnboardingPage() {
     >
       <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-full border border-purple-400/45 bg-[#120829]/20 px-3 py-2 backdrop-blur-md sm:mb-4 sm:px-5">
         <BgModeButton className="px-3 py-1.5 text-[11px] sm:px-3.5 sm:text-xs" />
-        <JellyButton type="button" variant="lavender" size="sm" onClick={p.toggleSound}>
+        <JellyButton type="button" variant={p.soundOn ? 'green' : 'red'} size="sm" onClick={p.toggleSound}>
           {p.soundOn ? 'Sound on' : 'Sound off'}
         </JellyButton>
       </div>

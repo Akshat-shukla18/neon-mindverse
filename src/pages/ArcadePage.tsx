@@ -157,7 +157,7 @@ export default function ArcadePage() {
       <header className="nmv-glass flex flex-col gap-3 rounded-[28px] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-[40px] sm:px-6 sm:py-4">
         <div className="flex items-center justify-between gap-2 sm:justify-start">
           <BgModeButton />
-          <JellyButton variant="lavender" size="sm" className="px-4 py-2 sm:hidden" onClick={p.toggleSound}>
+          <JellyButton variant={p.soundOn ? 'green' : 'red'} size="sm" className="px-4 py-2 sm:hidden" onClick={p.toggleSound}>
             {p.soundOn ? 'Sound on' : 'Sound off'}
           </JellyButton>
         </div>
@@ -181,7 +181,7 @@ export default function ArcadePage() {
             {p.levelsWon} levels won
           </span>
         </div>
-        <JellyButton variant="lavender" size="sm" className="hidden shrink-0 py-2.5 sm:inline-flex sm:min-w-[116px]" onClick={p.toggleSound}>
+        <JellyButton variant={p.soundOn ? 'green' : 'red'} size="sm" className="hidden shrink-0 py-2.5 sm:inline-flex sm:min-w-[116px]" onClick={p.toggleSound}>
           {p.soundOn ? 'Sound on' : 'Sound off'}
         </JellyButton>
       </header>
