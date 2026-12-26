@@ -16,18 +16,74 @@ body {
   color: #ffffff;
   min-height: 100vh;
   min-height: 100dvh;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
+  font-weight: 700;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 1.2s ease;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
+  font-weight: 700;
+}
+
+@keyframes nmv-wiggle {
+  0%, 100% {
+    transform: rotate(-1.8deg) translateY(0);
+  }
+  25% {
+    transform: rotate(1.8deg) translateY(-1.5px);
+  }
+  50% {
+    transform: rotate(-1.3deg) translateY(1px);
+  }
+  75% {
+    transform: rotate(2deg) translateY(-1px);
+  }
+}
+
+@keyframes nmv-wiggle-soft {
+  0%, 100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
 h1,
 h2,
-h3,
+h3 {
+  font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
+  font-weight: 700;
+  line-height: 1.22;
+  transform-origin: center center;
+  animation: nmv-wiggle 2.1s ease-in-out infinite;
+}
+
 .font-display {
-  font-family: 'Bungee', system-ui, sans-serif;
-  line-height: 1.18;
+  font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
+  font-weight: 700;
+  line-height: 1.22;
+  transform-origin: center center;
+  animation: nmv-wiggle-soft 2.4s ease-in-out infinite;
+}
+
+h1 {
+  animation-duration: 1.8s;
+}
+
+h2,
+h3 {
+  animation-duration: 2.4s;
+}
+
+.nmv-wiggle-hover:hover {
+  animation: nmv-wiggle 0.55s ease-in-out infinite;
 }
 
 .nmv-glass {

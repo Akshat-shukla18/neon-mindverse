@@ -10,8 +10,8 @@ export default {
         lime: '#CCFF00',
       },
       fontFamily: {
-        display: ['Bungee', 'system-ui', 'sans-serif'],
-        sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+        display: ['"Comic Sans MS"', '"Comic Neue"', '"Chalkboard SE"', 'cursive'],
+        sans: ['"Comic Sans MS"', '"Comic Neue"', '"Chalkboard SE"', 'cursive'],
       },
     },
   },
