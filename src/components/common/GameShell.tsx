@@ -50,7 +50,7 @@ export default function GameShell({
     >
       {/* Top Game HUD Pill Bar */}
       <header
-        className="flex flex-col gap-3 rounded-[24px] border bg-[#120829]/75 px-4 py-3 backdrop-blur-xl sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:rounded-[28px] sm:px-5"
+        className="flex flex-col gap-3 rounded-[24px] border bg-[#120829]/25 px-4 py-3 backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:rounded-[28px] sm:px-5"
         style={{
           borderColor: `${accent}88`,
           boxShadow: `0 0 28px ${accent}26`,

@@ -27,7 +27,7 @@ export default function ToastLayer() {
             exit={{ opacity: 0, x: 60, scale: 0.9 }}
             className="pointer-events-auto cursor-pointer rounded-2xl border px-4 py-3 backdrop-blur-xl"
             style={{
-              background: 'rgba(18, 9, 38, 0.88)',
+              background: 'rgba(18, 9, 38, 0.58)',
               borderColor: t.accent,
               boxShadow: `0 0 22px ${t.accent}66`,
             }}

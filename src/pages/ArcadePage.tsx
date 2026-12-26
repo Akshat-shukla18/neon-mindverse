@@ -39,11 +39,13 @@ function ArchCard({ game, featured, difficultyTitle, bestScore, wins, onEnter, o
       style={{
         transformPerspective: 900,
         background: featured
-          ? `radial-gradient(ellipse at 50% 42%, ${game.accent}9E 0%, ${game.accent}52 55%, rgba(28, 10, 44, 0.42) 100%)`
-          : 'rgba(14, 7, 30, 0.22)',
-        borderColor: featured ? game.accent : 'rgba(147, 51, 234, 0.65)',
+          ? `radial-gradient(ellipse at 50% 42%, ${game.accent}78 0%, ${game.accent}36 55%, rgba(28, 10, 44, 0.24) 100%)`
+          : 'rgba(18, 9, 36, 0.18)',
+        borderColor: featured ? game.accent : 'rgba(168, 85, 247, 0.68)',
+        backdropFilter: 'blur(6px) saturate(135%)',
+        WebkitBackdropFilter: 'blur(6px) saturate(135%)',
         boxShadow: featured
-          ? `0 0 28px ${game.glow}, 0 0 60px ${game.accent}3D, inset 0 0 26px ${game.accent}55`
+          ? `0 0 28px ${game.glow}, 0 0 54px ${game.accent}36, inset 0 0 24px ${game.accent}40`
           : 'inset 0 0 18px rgba(157, 0, 255, 0.08)',
       }}
       className={`group relative flex cursor-pointer flex-col items-center justify-center border-2 px-3 text-center backdrop-blur-md transition-colors duration-300 select-none sm:px-4 ${

@@ -195,13 +195,14 @@ function FloatingShapes({
 
 function SynthwaveGrid({ colors, reduced }: { colors: React.MutableRefObject<THREE.Color[]>; reduced: boolean }) {
   const matRef = useRef<THREE.ShaderMaterial>(null);
+  const sunMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const shader = useMemo(
     () => ({
       uniforms: {
         uTime: { value: 0 },
-        uColorA: { value: new THREE.Color('#FF2E93') },
-        uColorB: { value: new THREE.Color('#7E22CE') },
+        uColorA: { value: new THREE.Color(PALETTES[0].primary) },
+        uColorB: { value: new THREE.Color(PALETTES[0].accent) },
       },
       vertexShader: `
         varying vec2 vUv;
@@ -217,16 +218,19 @@ function SynthwaveGrid({ colors, reduced }: { colors: React.MutableRefObject<THR
         varying vec2 vUv;
         void main() {
           vec2 uv = vUv;
-          float scrollY = uv.y * 28.0 - uTime * 2.2;
-          float gridX = abs(fract(uv.x * 36.0 - 0.5) - 0.5) / fwidth(uv.x * 36.0);
-          float gridY = abs(fract(scrollY - 0.5) - 0.5) / fwidth(scrollY);
-          float line = 1.0 - min(min(gridX, gridY), 1.0);
-          float distFade = smoothstep(0.0, 0.25, 1.0 - uv.y) * smoothstep(1.0, 0.1, uv.y);
-          float centerMix = smoothstep(0.0, 0.85, uv.y);
-          vec3 col = mix(uColorA, uColorB, centerMix);
-          float horizon = smoothstep(0.72, 1.0, uv.y) * 0.45;
-          vec3 finalCol = col * line * 1.4 + uColorA * horizon * 0.5;
-          float alpha = clamp(line * distFade * 0.95 + horizon * 0.28, 0.0, 0.92);
+          float gx = abs(fract(uv.x * 32.0 - 0.5) - 0.5);
+          float gy = abs(fract(uv.y * 26.0 - uTime * 1.4 - 0.5) - 0.5);
+          float lineX = 1.0 - smoothstep(0.0, 0.065, gx);
+          float lineY = 1.0 - smoothstep(0.0, 0.065, gy);
+          float line = max(lineX, lineY);
+          float glowX = (1.0 - smoothstep(0.0, 0.22, gx)) * 0.28;
+          float glowY = (1.0 - smoothstep(0.0, 0.22, gy)) * 0.28;
+          float glow = max(glowX, glowY);
+          float distFade = smoothstep(0.0, 0.12, uv.y) * smoothstep(1.0, 0.08, uv.y);
+          vec3 col = mix(uColorA, uColorB, smoothstep(0.0, 0.9, uv.y));
+          float horizon = smoothstep(0.68, 1.0, uv.y) * 0.55;
+          vec3 finalCol = col * (line * 1.45 + glow) + mix(uColorA, uColorB, 0.4) * horizon * 0.6;
+          float alpha = clamp((line * 0.95 + glow * 0.85) * distFade + horizon * 0.35, 0.0, 0.95);
           gl_FragColor = vec4(finalCol, alpha);
         }
       `,
@@ -238,30 +242,38 @@ function SynthwaveGrid({ colors, reduced }: { colors: React.MutableRefObject<THR
     if (!matRef.current) return;
     matRef.current.uniforms.uTime.value += dt * (reduced ? 0.25 : 1.0);
     matRef.current.uniforms.uColorA.value.lerp(colors.current[0], Math.min(1, dt * 1.8));
-    matRef.current.uniforms.uColorB.value.lerp(colors.current[1], Math.min(1, dt * 1.8));
+    matRef.current.uniforms.uColorB.value.lerp(colors.current[2], Math.min(1, dt * 1.8));
+    if (sunMatRef.current) sunMatRef.current.color.lerp(colors.current[0], Math.min(1, dt * 1.8));
   });
 
   return (
-    <mesh rotation={[-Math.PI / 2.22, 0, 0]} position={[0, -2.55, -8.5]}>
-      <planeGeometry args={[52, 34, 1, 1]} />
-      <shaderMaterial
-        ref={matRef}
-        transparent
-        depthWrite={false}
-        side={THREE.DoubleSide}
-        uniforms={shader.uniforms}
-        vertexShader={shader.vertexShader}
-        fragmentShader={shader.fragmentShader}
-      />
-    </mesh>
+    <group>
+      <mesh rotation={[-Math.PI / 2.24, 0, 0]} position={[0, -2.35, -8.5]}>
+        <planeGeometry args={[56, 36, 1, 1]} />
+        <shaderMaterial
+          ref={matRef}
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          uniforms={shader.uniforms}
+          vertexShader={shader.vertexShader}
+          fragmentShader={shader.fragmentShader}
+        />
+      </mesh>
+      {/* Glowing Horizon Sun Halo */}
+      <mesh position={[0, 0.6, -15]}>
+        <circleGeometry args={[3.4, 48]} />
+        <meshBasicMaterial ref={sunMatRef} color={PALETTES[0].primary} transparent opacity={0.18} depthWrite={false} />
+      </mesh>
+    </group>
   );
 }
 
 function WarpTunnel({ colors, reduced }: { colors: React.MutableRefObject<THREE.Color[]>; reduced: boolean }) {
-  const count = 16;
+  const count = 18;
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const matRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
-  const geo = useMemo(() => new THREE.TorusGeometry(6.2, 0.055, 8, 6), []);
+  const geo = useMemo(() => new THREE.TorusGeometry(6.2, 0.095, 10, 6), []);
 
   useEffect(() => () => geo.dispose(), [geo]);
 
@@ -270,17 +282,17 @@ function WarpTunnel({ colors, reduced }: { colors: React.MutableRefObject<THREE.
     for (let i = 0; i < count; i++) {
       const mesh = refs.current[i];
       const mat = matRefs.current[i];
-      const z = ((i / count) * 32 + t * 5.2) % 32;
+      const z = ((i / count) * 32 + t * 5.6) % 32;
       const worldZ = -26 + z;
       if (mesh) {
         mesh.position.z = worldZ;
-        mesh.rotation.z = t * 0.25 + i * 0.16;
-        const s = 0.75 + Math.sin(t + i) * 0.04;
+        mesh.rotation.z = t * 0.3 + i * 0.18;
+        const s = 0.72 + Math.sin(t + i) * 0.05;
         mesh.scale.setScalar(s);
       }
       if (mat) {
         mat.color.lerp(colors.current[i % 4], Math.min(1, dt * 2.5));
-        mat.opacity = Math.min(0.82, Math.max(0.08, (z / 32) * 0.9));
+        mat.opacity = Math.min(0.92, Math.max(0.18, (z / 32) * 1.0));
       }
     }
   });
@@ -299,8 +311,10 @@ function WarpTunnel({ colors, reduced }: { colors: React.MutableRefObject<THREE.
             ref={(el) => {
               matRefs.current[i] = el;
             }}
+            color={[PALETTES[0].primary, PALETTES[0].secondary, PALETTES[0].accent, PALETTES[0].highlight][i % 4]}
             transparent
-            opacity={0.6}
+            opacity={0.78}
+            depthWrite={false}
           />
         </mesh>
       ))}
@@ -312,15 +326,18 @@ function AuroraWaves({ colors, reduced }: { colors: React.MutableRefObject<THREE
   const meshRef = useRef<THREE.Group>(null);
   const matRef = useRef<THREE.MeshBasicMaterial>(null);
   const matRef2 = useRef<THREE.MeshBasicMaterial>(null);
-  const geo = useMemo(() => new THREE.PlaneGeometry(36, 22, 42, 26), []);
-  const geo2 = useMemo(() => new THREE.PlaneGeometry(36, 22, 42, 26), []);
+  const matRef3 = useRef<THREE.MeshBasicMaterial>(null);
+  const geo = useMemo(() => new THREE.PlaneGeometry(42, 24, 44, 24), []);
+  const geo2 = useMemo(() => new THREE.PlaneGeometry(42, 24, 44, 24), []);
+  const geo3 = useMemo(() => new THREE.PlaneGeometry(42, 20, 36, 18), []);
 
   useEffect(() => {
     return () => {
       geo.dispose();
       geo2.dispose();
+      geo3.dispose();
     };
-  }, [geo, geo2]);
+  }, [geo, geo2, geo3]);
 
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime * (reduced ? 0.3 : 1.0);
@@ -330,26 +347,31 @@ function AuroraWaves({ colors, reduced }: { colors: React.MutableRefObject<THREE
         const x = pos.getX(i);
         const y = pos.getY(i);
         const z =
-          Math.sin(x * 0.35 + t * 1.1 + offset) * amp +
-          Math.cos(y * 0.4 + t * 0.85 - offset) * (amp * 0.7);
+          Math.sin(x * 0.32 + t * 1.15 + offset) * amp +
+          Math.cos(y * 0.38 + t * 0.85 - offset) * (amp * 0.72);
         pos.setZ(i, z);
       }
       pos.needsUpdate = true;
     };
-    updateWave(geo, 0, 0.9);
-    updateWave(geo2, 2.2, 0.75);
+    updateWave(geo, 0, 1.15);
+    updateWave(geo2, 2.2, 0.95);
+    updateWave(geo3, 4.1, 0.85);
     if (matRef.current) matRef.current.color.lerp(colors.current[0], Math.min(1, dt * 1.8));
     if (matRef2.current) matRef2.current.color.lerp(colors.current[2], Math.min(1, dt * 1.8));
-    if (meshRef.current) meshRef.current.rotation.z = Math.sin(t * 0.2) * 0.04;
+    if (matRef3.current) matRef3.current.color.lerp(colors.current[3], Math.min(1, dt * 1.8));
+    if (meshRef.current) meshRef.current.rotation.z = Math.sin(t * 0.22) * 0.05;
   });
 
   return (
-    <group ref={meshRef} position={[0, -2.2, -9]}>
-      <mesh geometry={geo} rotation={[-Math.PI / 2.6, 0, 0]}>
-        <meshBasicMaterial ref={matRef} wireframe transparent opacity={0.42} />
+    <group ref={meshRef} position={[0, -1.6, -8]}>
+      <mesh geometry={geo} rotation={[-Math.PI / 2.45, 0, 0]}>
+        <meshBasicMaterial ref={matRef} color={PALETTES[0].primary} wireframe transparent opacity={0.68} depthWrite={false} />
       </mesh>
-      <mesh geometry={geo2} rotation={[-Math.PI / 2.8, 0, 0]} position={[0, 1.4, -2]}>
-        <meshBasicMaterial ref={matRef2} wireframe transparent opacity={0.28} />
+      <mesh geometry={geo2} rotation={[-Math.PI / 2.65, 0, 0]} position={[0, 2.2, -1.8]}>
+        <meshBasicMaterial ref={matRef2} color={PALETTES[0].accent} wireframe transparent opacity={0.55} depthWrite={false} />
+      </mesh>
+      <mesh geometry={geo3} rotation={[-Math.PI / 2.9, 0, 0]} position={[0, 4.5, -4]}>
+        <meshBasicMaterial ref={matRef3} color={PALETTES[0].highlight} wireframe transparent opacity={0.34} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -357,31 +379,70 @@ function AuroraWaves({ colors, reduced }: { colors: React.MutableRefObject<THREE
 
 function CrystalOrbit({ colors, reduced }: { colors: React.MutableRefObject<THREE.Color[]>; reduced: boolean }) {
   const gRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
   const ringRefs = useRef<(THREE.Mesh | null)[]>([]);
   const matRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
-  const torusGeo = useMemo(() => new THREE.TorusGeometry(4.5, 0.05, 10, 80), []);
+  const crystalRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const crystalMats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const torusGeo = useMemo(() => new THREE.TorusGeometry(4.4, 0.095, 14, 96), []);
+  const diamondGeo = useMemo(() => new THREE.OctahedronGeometry(0.46, 0), []);
+  const coreGeo = useMemo(() => new THREE.IcosahedronGeometry(1.15, 0), []);
 
-  useEffect(() => () => torusGeo.dispose(), [torusGeo]);
+  useEffect(() => {
+    return () => {
+      torusGeo.dispose();
+      diamondGeo.dispose();
+      coreGeo.dispose();
+    };
+  }, [torusGeo, diamondGeo, coreGeo]);
 
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime * (reduced ? 0.3 : 1);
     if (gRef.current) {
-      gRef.current.rotation.y = t * 0.14;
+      gRef.current.rotation.y = t * 0.16;
+    }
+    if (coreRef.current) {
+      coreRef.current.rotation.x = t * 0.35;
+      coreRef.current.rotation.y = -t * 0.45;
+      const pulse = 1 + Math.sin(t * 2.2) * 0.1;
+      coreRef.current.scale.setScalar(pulse);
     }
     for (let i = 0; i < 4; i++) {
       const m = ringRefs.current[i];
       if (m) {
-        m.rotation.x = i * 0.78 + t * (0.18 + i * 0.07);
-        m.rotation.y = i * 1.1 - t * (0.15 + i * 0.05);
-        m.scale.setScalar(0.85 + i * 0.2 + Math.sin(t + i) * 0.04);
+        m.rotation.x = i * 0.72 + t * (0.24 + i * 0.08);
+        m.rotation.y = i * 1.08 - t * (0.19 + i * 0.06);
+        m.scale.setScalar(0.86 + i * 0.22 + Math.sin(t * 1.2 + i) * 0.05);
       }
       const mat = matRefs.current[i];
-      if (mat) mat.color.lerp(colors.current[i % 4], Math.min(1, dt * 2.2));
+      if (mat) mat.color.lerp(colors.current[i % 4], Math.min(1, dt * 2.4));
+    }
+    for (let i = 0; i < 8; i++) {
+      const cm = crystalRefs.current[i];
+      if (cm) {
+        const angle = (i / 8) * Math.PI * 2 + t * 0.5;
+        const r = 4.6 + (i % 2) * 1.1;
+        cm.position.set(Math.cos(angle) * r, Math.sin(angle * 1.5 + i) * 2.2, Math.sin(angle) * r * 0.7);
+        cm.rotation.x = t + i;
+        cm.rotation.y = t * 1.3;
+      }
+      const cmat = crystalMats.current[i];
+      if (cmat) {
+        const target = colors.current[i % 4];
+        cmat.color.lerp(target, Math.min(1, dt * 2.2));
+        cmat.emissive.lerp(target, Math.min(1, dt * 2.2));
+      }
     }
   });
 
+  const initColors = [PALETTES[0].primary, PALETTES[0].secondary, PALETTES[0].accent, PALETTES[0].highlight];
+
   return (
-    <group ref={gRef} position={[0, 0, -8]}>
+    <group ref={gRef} position={[0, 0, -5.6]}>
+      {/* Central Pulsing Wireframe Crystal Core */}
+      <mesh ref={coreRef} geometry={coreGeo}>
+        <meshBasicMaterial color={PALETTES[0].accent} wireframe transparent opacity={0.55} />
+      </mesh>
       {[0, 1, 2, 3].map((i) => (
         <mesh
           key={i}
@@ -394,8 +455,30 @@ function CrystalOrbit({ colors, reduced }: { colors: React.MutableRefObject<THRE
             ref={(el) => {
               matRefs.current[i] = el;
             }}
+            color={initColors[i]}
             transparent
-            opacity={0.55}
+            opacity={0.82}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+      {Array.from({ length: 8 }).map((_, i) => (
+        <mesh
+          key={`c-${i}`}
+          geometry={diamondGeo}
+          ref={(el) => {
+            crystalRefs.current[i] = el;
+          }}
+        >
+          <meshStandardMaterial
+            ref={(el) => {
+              crystalMats.current[i] = el;
+            }}
+            color={initColors[i % 4]}
+            emissive={initColors[i % 4]}
+            emissiveIntensity={0.9}
+            metalness={0.35}
+            roughness={0.2}
           />
         </mesh>
       ))}
@@ -405,49 +488,55 @@ function CrystalOrbit({ colors, reduced }: { colors: React.MutableRefObject<THRE
 
 function PrismMatrix({ colors, reduced }: { colors: React.MutableRefObject<THREE.Color[]>; reduced: boolean }) {
   const instRef = useRef<THREE.InstancedMesh>(null);
-  const matRef = useRef<THREE.MeshStandardMaterial>(null);
-  const cols = 12;
-  const rows = 8;
+  const cols = 14;
+  const rows = 9;
   const total = cols * rows;
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  const boxGeo = useMemo(() => new THREE.BoxGeometry(0.58, 0.58, 0.58), []);
+  const tmpColor = useMemo(() => new THREE.Color(), []);
+  const boxGeo = useMemo(() => new THREE.BoxGeometry(0.68, 0.72, 0.68), []);
 
   useEffect(() => () => boxGeo.dispose(), [boxGeo]);
 
-  useFrame(({ clock }, dt) => {
+  useFrame(({ clock }) => {
     const inst = instRef.current;
     if (!inst) return;
     const t = clock.elapsedTime * (reduced ? 0.3 : 1);
     let idx = 0;
     for (let x = 0; x < cols; x++) {
       for (let z = 0; z < rows; z++) {
-        const px = (x - (cols - 1) / 2) * 1.45;
-        const pz = -5.5 - z * 1.45;
-        const wave = Math.sin(x * 0.65 + t * 1.6) * Math.cos(z * 0.6 + t * 1.2);
-        const py = -3.3 + (wave + 1) * 0.9;
+        const px = (x - (cols - 1) / 2) * 1.48;
+        const pz = -4.5 - z * 1.48;
+        const wave = Math.sin(x * 0.62 + t * 1.65) * Math.cos(z * 0.58 + t * 1.25);
+        const h = 1.0 + (wave + 1) * 2.1;
+        const py = -2.6 + (wave + 1) * 0.95;
         dummy.position.set(px, py, pz);
-        dummy.scale.set(1, 1 + (wave + 1) * 1.8, 1);
-        dummy.rotation.y = t * 0.25 + (x + z) * 0.08;
+        dummy.scale.set(1, h, 1);
+        dummy.rotation.y = t * 0.22 + (x + z) * 0.08;
         dummy.updateMatrix();
-        inst.setMatrixAt(idx++, dummy.matrix);
+        inst.setMatrixAt(idx, dummy.matrix);
+
+        // Multi-color wave blend across the active neon palette
+        const slot = (x + z) % 4;
+        const nextSlot = (slot + 1) % 4;
+        tmpColor.copy(colors.current[slot]).lerp(colors.current[nextSlot], (wave + 1) * 0.5);
+        inst.setColorAt(idx, tmpColor);
+        idx++;
       }
     }
     inst.instanceMatrix.needsUpdate = true;
-    if (matRef.current) {
-      matRef.current.color.lerp(colors.current[1], Math.min(1, dt * 1.8));
-      matRef.current.emissive.lerp(colors.current[0], Math.min(1, dt * 1.8));
-    }
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
   });
 
   return (
-    <instancedMesh ref={instRef} args={[boxGeo, undefined, total]}>
+    <instancedMesh ref={instRef} args={[boxGeo, undefined, total]} frustumCulled={false}>
       <meshStandardMaterial
-        ref={matRef}
-        metalness={0.5}
-        roughness={0.25}
+        color="#ffffff"
+        metalness={0.3}
+        roughness={0.2}
+        emissive="#2d1259"
         emissiveIntensity={0.45}
         transparent
-        opacity={0.72}
+        opacity={0.86}
       />
     </instancedMesh>
   );
@@ -570,7 +659,7 @@ export default function BackgroundScene() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-[1500ms]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-[1500ms]"
       style={{ backgroundColor: palette.bg }}
       aria-hidden="true"
     >
@@ -578,7 +667,7 @@ export default function BackgroundScene() {
       <div
         className="absolute inset-0 transition-all duration-[2000ms]"
         style={{
-          background: `radial-gradient(circle at 18% 22%, ${palette.secondary}38, transparent 48%), radial-gradient(circle at 82% 72%, ${palette.primary}34, transparent 52%), radial-gradient(circle at 50% 8%, ${palette.accent}24, transparent 48%)`,
+          background: `radial-gradient(circle at 18% 22%, ${palette.secondary}4A, transparent 52%), radial-gradient(circle at 82% 72%, ${palette.primary}44, transparent 54%), radial-gradient(circle at 50% 8%, ${palette.accent}30, transparent 50%)`,
         }}
       />
       {!hidden && (

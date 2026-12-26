@@ -27,7 +27,7 @@ export interface Palette {
 export const PALETTES: Palette[] = [
   {
     name: 'Synthwave',
-    bg: '#090414',
+    bg: '#120826',
     primary: '#FF2E93',
     secondary: '#9D00FF',
     accent: '#00F5FF',
@@ -37,7 +37,7 @@ export const PALETTES: Palette[] = [
   },
   {
     name: 'Solar Pulse',
-    bg: '#110418',
+    bg: '#1B0726',
     primary: '#FF6B00',
     secondary: '#FF007F',
     accent: '#FFE600',
@@ -47,7 +47,7 @@ export const PALETTES: Palette[] = [
   },
   {
     name: 'Arctic Cyber',
-    bg: '#040B1A',
+    bg: '#071530',
     primary: '#00F5FF',
     secondary: '#3A0CA3',
     accent: '#00F59B',
@@ -57,7 +57,7 @@ export const PALETTES: Palette[] = [
   },
   {
     name: 'Acid Voltage',
-    bg: '#06110D',
+    bg: '#081B14',
     primary: '#CCFF00',
     secondary: '#00BBF9',
     accent: '#FF2E93',
@@ -67,7 +67,7 @@ export const PALETTES: Palette[] = [
   },
   {
     name: 'Ultraviolet Gold',
-    bg: '#0E0518',
+    bg: '#170926',
     primary: '#FFD166',
     secondary: '#9D00FF',
     accent: '#FF5D8F',
