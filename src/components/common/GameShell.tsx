@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DIFFICULTY } from '../../data/difficulty';
 import { usePlayer } from '../../store/playerStore';
-import BgControls from './BgControls';
+import BgControls, { BgModeButton } from './BgControls';
 import JellyButton from './JellyButton';
 
 interface GameShellProps {
@@ -56,15 +56,18 @@ export default function GameShell({
           boxShadow: `0 0 28px ${accent}26`,
         }}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="truncate font-display text-base tracking-wider sm:text-xl" style={{ color: accent }}>
-              {title}
-            </h1>
-            <p className="truncate text-[11px] text-white/65 sm:text-xs">
-              {nick || 'Player'} · {d.title}
-              {subtitle ? ` · ${subtitle}` : ''}
-            </p>
+        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <BgModeButton className="px-3 py-1.5 text-[11px] sm:text-xs" />
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-base tracking-wider sm:text-xl" style={{ color: accent }}>
+                {title}
+              </h1>
+              <p className="truncate text-[11px] text-white/65 sm:text-xs">
+                {nick || 'Player'} · {d.title}
+                {subtitle ? ` · ${subtitle}` : ''}
+              </p>
+            </div>
           </div>
           <JellyButton variant="lavender" size="sm" className="shrink-0 sm:hidden" onClick={toggleSound}>
             {soundOn ? 'Sound on' : 'Sound off'}
@@ -138,7 +141,7 @@ export default function GameShell({
             Home
           </JellyButton>
         </div>
-        <BgControls compact />
+        <BgControls compact hideMode />
       </div>
     </motion.div>
   );

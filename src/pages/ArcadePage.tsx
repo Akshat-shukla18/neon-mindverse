@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import BgControls from '../components/common/BgControls';
+import BgControls, { BgModeButton } from '../components/common/BgControls';
 import JellyButton from '../components/common/JellyButton';
 import { DIFFICULTY } from '../data/difficulty';
 import { ACHIEVEMENTS, GAMES, type GameMeta, getRankProgress, getRankTitle } from '../data/games';
@@ -154,8 +154,14 @@ export default function ArcadePage() {
       className="mx-auto flex w-full max-w-[980px] flex-col gap-5 py-2"
     >
       {/* Top Player HUD Pill Bar — matching reference screenshot */}
-      <header className="nmv-glass flex flex-col gap-3 rounded-[28px] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-[40px] sm:px-7 sm:py-4">
-        <div className="grid flex-1 grid-cols-2 items-center gap-x-3 gap-y-1.5 text-xs sm:flex sm:flex-wrap sm:justify-between sm:gap-x-5 sm:gap-y-2 sm:pr-2 sm:text-[15px]">
+      <header className="nmv-glass flex flex-col gap-3 rounded-[28px] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-[40px] sm:px-6 sm:py-4">
+        <div className="flex items-center justify-between gap-2 sm:justify-start">
+          <BgModeButton />
+          <JellyButton variant="lavender" size="sm" className="px-4 py-2 sm:hidden" onClick={p.toggleSound}>
+            {p.soundOn ? 'Sound on' : 'Sound off'}
+          </JellyButton>
+        </div>
+        <div className="grid flex-1 grid-cols-2 items-center gap-x-3 gap-y-1.5 text-xs sm:flex sm:flex-wrap sm:justify-evenly sm:gap-x-4 sm:gap-y-2 sm:px-2 sm:text-[15px]">
           <span className="truncate font-bold tracking-wide text-white">{p.nick}</span>
           <div className="flex items-center justify-end gap-2 sm:justify-start">
             <span className="text-white/90">{rank}</span>
@@ -175,7 +181,7 @@ export default function ArcadePage() {
             {p.levelsWon} levels won
           </span>
         </div>
-        <JellyButton variant="lavender" size="sm" className="w-full py-2 sm:w-auto sm:min-w-[116px] sm:py-2.5" onClick={p.toggleSound}>
+        <JellyButton variant="lavender" size="sm" className="hidden shrink-0 py-2.5 sm:inline-flex sm:min-w-[116px]" onClick={p.toggleSound}>
           {p.soundOn ? 'Sound on' : 'Sound off'}
         </JellyButton>
       </header>
@@ -252,7 +258,7 @@ export default function ArcadePage() {
             Home
           </JellyButton>
         </div>
-        <BgControls />
+        <BgControls hideMode />
       </footer>
     </motion.div>
   );

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import BgControls from '../components/common/BgControls';
+import BgControls, { BgModeButton } from '../components/common/BgControls';
 import JellyButton from '../components/common/JellyButton';
 import TreasureChest from '../components/three/TreasureChest';
 import { GAMES } from '../data/games';
@@ -17,13 +17,16 @@ export default function LandingPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col items-center py-4 text-center">
       {/* Top minimal transparent bar */}
-      <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-full border border-purple-400/45 bg-transparent px-4 py-2 backdrop-blur-[2px] sm:mb-4 sm:px-5">
-        <span className="truncate font-display text-[11px] tracking-[0.18em] text-cyan sm:text-sm sm:tracking-[0.22em]">
-          NEON MINDVERSE
-        </span>
+      <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-full border border-purple-400/45 bg-transparent px-3 py-2 sm:mb-4 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <BgModeButton className="px-3 py-1.5 text-[11px] sm:px-3.5 sm:text-xs" />
+          <span className="hidden truncate font-display text-xs tracking-[0.2em] text-cyan sm:inline sm:text-sm">
+            NEON MINDVERSE
+          </span>
+        </div>
         <div className="flex shrink-0 items-center gap-2">
           {nick && (
-            <span className="hidden text-xs text-white/75 sm:inline">
+            <span className="hidden text-xs text-white/75 md:inline">
               {nick} · {xp} XP
             </span>
           )}
@@ -119,9 +122,9 @@ export default function LandingPage() {
         ))}
       </motion.div>
 
-      {/* Live 3D Background Mode & Color Palette Controls */}
+      {/* Live 3D Color Palette & FX Controls */}
       <div className="mt-7">
-        <BgControls />
+        <BgControls hideMode />
       </div>
     </div>
   );
